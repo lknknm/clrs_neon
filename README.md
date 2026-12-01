@@ -47,6 +47,8 @@ Run the benchmarks:
 qemu-aarch64 -L /usr/aarch64-linux-gnu ./build/clang-aarch64/sum_bench --benchmark_min_time=0.01s
 ```
 
+To save, tabulate and write up benchmark results, see [Publishing benchmark results](docs/benchmarking.md).
+
 > [!WARNING]
 > We don't recommend benchmarking under QEMU. The emulator translates NEON instructions on-the-fly instead of running them on hardware, so the timings do not reflect real performance. NEON results can even come out slower than scalar. Use this setup to check correctness, and benchmark on real ARM hardware.
 
