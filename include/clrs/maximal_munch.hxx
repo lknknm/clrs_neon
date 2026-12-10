@@ -34,5 +34,27 @@ using expectedPair = std::expected<std::vector<Token>, std::string>;
 inline expectedPair lex_scalar(std::string_view src) noexcept {
     std::vector<Token> tokens;
     std::size_t i = 0;
+
+    while (i < src.size()) {
+        const char c = src[i]
+        if (isSpace(c)) {
+            ++i;
+            continue;
+        }
+
+        const std::size_t start = i;
+        if (isIdentStart(c)) {
+            while (i < src.size() && isIdentChar(src[i])) ++i;
+            const auto text = src.substr(start, i - start);
+
+            // keywords also match the identifier rule
+            const bool kw = std::ranges::contains(kKeywords, text);
+            tokens.push_back({kw ? Kind::Keyword : Kind::Identifier, text});
+        } else if (isDigit(c)) {
+            // WIP
+        } else {
+            // WIP
+        }
+    }
     return tokens;
 }
