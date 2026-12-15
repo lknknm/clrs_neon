@@ -2,7 +2,6 @@
 // At every position, take the longest token that matches.
 
 #include <algorithm>
-#include <cassert>
 #include <expected>
 #include <format>
 #include <print>
@@ -31,12 +30,12 @@ constexpr std::string_view kPunctuators[] = {
 constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else", "while", "for"};
 
 using expectedPair = std::expected<std::vector<Token>, std::string>;
-inline expectedPair lex_scalar(std::string_view src) noexcept {
+inline expectedPair lex_scalar(std::string_view src) {
     std::vector<Token> tokens;
     std::size_t i = 0;
 
     while (i < src.size()) {
-        const char c = src[i]
+        const char c = src[i];
         if (isSpace(c)) {
             ++i;
             continue;
@@ -50,10 +49,25 @@ inline expectedPair lex_scalar(std::string_view src) noexcept {
             // keywords also match the identifier rule
             const bool kw = std::ranges::contains(kKeywords, text);
             tokens.push_back({kw ? Kind::Keyword : Kind::Identifier, text});
+
         } else if (isDigit(c)) {
-            // WIP
+            while (i < src.size() && isDigit(src[i])) ++i;
+            
+            // "123abc" shall be treated as error.
+            if (i < src.size() && isIdentChar(src[i]))
+                return std::unexpected(std::format("invalid constant at offset {}", start));
+
+            tokens.push_back({Kind::Constant, src.substr(start, i - start));
+
         } else {
-            // WIP
+            const auto rest = src.substr(i);
+            const auto* p = std::ranges::find_if(kPunctuators, [&](std::string_view q) { return rest.starts_with(q); });
+            if (p == std::ranges::end(kPunctuators)
+                return std::unexpected(std::format("unexpected '{}' at offset {}", c, start));
+
+            tokens.push_back({Kind::Punctuator, rest.substr(0, p->size())^});
+
+            i += p->size();
         }
     }
     return tokens;
