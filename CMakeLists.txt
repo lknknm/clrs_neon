@@ -51,3 +51,4 @@ endfunction()
 
 clrs_add_bench(sum_bench)
 clrs_add_bench(linear_search_bench)
+clrs_add_bench(maximal_munch_bench)

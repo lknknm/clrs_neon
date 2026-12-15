@@ -5,20 +5,27 @@
 #include <expected>
 #include <format>
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
-#include <vector>
 
 enum class Kind { Identifier, Keyword, Constant, Punctuator };
 
 struct Token {
-    Kind kind;
+    Kind             kind;
     std::string_view text;
+};
+
+enum class LexError { UnexpectedChar, BufferTooSmall };
+
+struct ErrorInfo {
+    LexError    code;
+    std::size_t offset;
 };
 
 constexpr bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
 constexpr bool isDigit(char c) { return c >= '0' && c <= '9'; }
-constexpr bool isIdentStart(char c) { return (c >= 'a' && c <= 'z' || (c >= 'A' && c <= 'Z') || c == '_'; }
+constexpr bool isIdentStart(char c) { return (c >= 'a' && c <= 'z' || (c >= 'A' && c <= 'Z') || c == '_'); }
 constexpr bool isIdentChar(char c) { return isIdentStart(c) || isDigit(c);}
 
 constexpr std::string_view kPunctuators[] = {
@@ -29,10 +36,17 @@ constexpr std::string_view kPunctuators[] = {
 
 constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else", "while", "for"};
 
-using expectedPair = std::expected<std::vector<Token>, std::string>;
-inline expectedPair lex_scalar(std::string_view src) {
-    std::vector<Token> tokens;
-    std::size_t i = 0;
+namespace clrs {
+using LexResult = std::expected<std::span<Token>, ErrorInfo>;
+constexpr inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
+    std::size_t count = 0;
+    std::size_t i     = 0;
+
+    auto emit = [&](Kind kind, std::string_view text) noexcept -> bool {
+        if (count >= out.size()) return false;
+        out[count++] = Token{kind, text};
+        return true;
+    };
 
     while (i < src.size()) {
         const char c = src[i];
@@ -48,27 +62,29 @@ inline expectedPair lex_scalar(std::string_view src) {
 
             // keywords also match the identifier rule
             const bool kw = std::ranges::contains(kKeywords, text);
-            tokens.push_back({kw ? Kind::Keyword : Kind::Identifier, text});
-
+            if (!emit(kw ? Kind::Keyword : Kind::Identifier, text)) {
+                return std::unexpected(ErrorInfo{LexError::BufferTooSmall, start});
+            }
         } else if (isDigit(c)) {
             while (i < src.size() && isDigit(src[i])) ++i;
-            
-            // "123abc" shall be treated as error.
-            if (i < src.size() && isIdentChar(src[i]))
-                return std::unexpected(std::format("invalid constant at offset {}", start));
-
-            tokens.push_back({Kind::Constant, src.substr(start, i - start));
-
+             if (!emit(Kind::Constant, src.substr(start, i - start))) {
+                return std::unexpected(ErrorInfo{LexError::BufferTooSmall, start});
+            }           
         } else {
             const auto rest = src.substr(i);
-            const auto* p = std::ranges::find_if(kPunctuators, [&](std::string_view q) { return rest.starts_with(q); });
-            if (p == std::ranges::end(kPunctuators)
-                return std::unexpected(std::format("unexpected '{}' at offset {}", c, start));
+            const auto* it  = std::ranges::find_if(kPunctuators, [&](std::string_view q) { 
+                return rest.starts_with(q); 
+            });
 
-            tokens.push_back({Kind::Punctuator, rest.substr(0, p->size())^});
-
-            i += p->size();
+            if (it == std::ranges::end(kPunctuators)) {
+                return std::unexpected(ErrorInfo{LexError::UnexpectedChar, i});
+            }
+            if (!emit(Kind::Punctuator, *it)) {
+                return std::unexpected(ErrorInfo{LexError::BufferTooSmall, i});
+            }
+            i += it->size();
         }
     }
-    return tokens;
+    return out.subspan(0, count);
 }
+} // namespace clrs
