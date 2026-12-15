@@ -1,17 +1,27 @@
-#include <array>
 #include <benchmark/benchmark.h>
 #include <clrs/maximal_munch.hxx>
 #include <cstdint>
+#include <lib/c_corpus.h>
+#include <string_view>
+#include <vector>
 
 static void BM_LexScalar(benchmark::State& state) {
-    constexpr std::string_view code = "int main(void) { return x<<=2; }";
-    std::array<Token, code.size()> storage{};
+    constexpr std::size_t kMaxBytes = 1 << 20;
+    static const std::string kMasterSrc = generate_c_corpus(kMaxBytes);
+    static std::vector<Token> buffer(kMasterSrc.size());
 
+    const std::size_t target_bytes = static_cast<std::size_t>(state.range(0));
+    const std::string_view src = std::string_view(kMasterSrc).substr(0, target_bytes);
+
+    std::size_t token_count = 0;
     for (auto _ : state) {
-        auto r = clrs::lex_scalar(code, storage);
+        auto r = clrs::lex_scalar(src, buffer);
         benchmark::DoNotOptimize(r);
+        token_count = r->size();
     }
-    state.SetItemsProcessed(static_cast<int64_t>(state.iterations()) * code.size());
+
+    state.SetBytesProcessed(static_cast<int64_t>(state.iterations()) * src.size());
+    state.SetItemsProcessed(static_cast<int64_t>(state.iterations()) * token_count);
 }
 
 BENCHMARK(BM_LexScalar)->Range(8, 1 << 20);

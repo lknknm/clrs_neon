@@ -69,7 +69,7 @@ constexpr inline LexResult lex_scalar(std::string_view src, std::span<Token> out
             while (i < src.size() && isDigit(src[i])) ++i;
              if (!emit(Kind::Constant, src.substr(start, i - start))) {
                 return std::unexpected(ErrorInfo{LexError::BufferTooSmall, start});
-            }           
+            }
         } else {
             const auto rest = src.substr(i);
             const auto* it  = std::ranges::find_if(kPunctuators, [&](std::string_view q) { 
