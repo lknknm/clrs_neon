@@ -1,6 +1,8 @@
 // Maximal-munch lexer for a small C subset.
 // At every position, take the longest token that matches.
 
+#pragma once
+
 #include <algorithm>
 #include <expected>
 #include <format>
@@ -38,7 +40,7 @@ constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else",
 
 namespace clrs {
 using LexResult = std::expected<std::span<Token>, ErrorInfo>;
-constexpr inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
+inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
     std::size_t count = 0;
     std::size_t i     = 0;
 

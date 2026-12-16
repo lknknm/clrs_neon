@@ -1,11 +1,10 @@
 #pragma once
 
-#include <benchmark/benchmark.h>
 #include <random>
 #include <string>
 #include <vector>
 
-std::string generate_c_corpus(std::size_t target_bytes, std::uint32_t seed = 42) {
+inline std::string generate_c_corpus(std::size_t target_bytes, std::uint32_t seed = 42) {
     std::mt19937 rng(seed);
     std::string out;
     out.reserve(target_bytes + 256);
