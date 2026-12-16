@@ -13,11 +13,13 @@ static void BM_LexScalar(benchmark::State& state) {
     const std::size_t target_bytes = static_cast<std::size_t>(state.range(0));
     const std::string_view src = std::string_view(kMasterSrc).substr(0, target_bytes);
 
-    std::size_t token_count = 0;
+    auto probe = clrs::lex_scalar(src, buffer);
+    if (!probe) { state.SkipWithError("lex_scalar failed"); return; }
+    const std::size_t token_count = probe->size();
+
     for (auto _ : state) {
         auto r = clrs::lex_scalar(src, buffer);
         benchmark::DoNotOptimize(r);
-        token_count = r->size();
     }
 
     state.SetBytesProcessed(static_cast<int64_t>(state.iterations()) * src.size());

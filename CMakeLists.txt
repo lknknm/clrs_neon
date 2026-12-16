@@ -47,6 +47,7 @@ function(clrs_add_bench name)
     add_executable(${name} benchmarks/${name}.cxx)
     target_link_libraries(${name} PRIVATE benchmark::benchmark)
     target_include_directories(${name} PRIVATE include)
+    target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic -Wconversion -flax-vector-conversions=none)
 endfunction()
 
 clrs_add_bench(sum_bench)
