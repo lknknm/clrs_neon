@@ -4,13 +4,12 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <expected>
-#include <format>
-#include <print>
 #include <span>
-#include <string>
 #include <string_view>
 
+namespace detail {
 enum class Kind { Identifier, Keyword, Constant, Punctuator };
 
 struct Token {
@@ -25,9 +24,9 @@ struct ErrorInfo {
     std::size_t offset;
 };
 
-constexpr bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
+constexpr bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
 constexpr bool isDigit(char c) { return c >= '0' && c <= '9'; }
-constexpr bool isIdentStart(char c) { return (c >= 'a' && c <= 'z' || (c >= 'A' && c <= 'Z') || c == '_'); }
+constexpr bool isIdentStart(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
 constexpr bool isIdentChar(char c) { return isIdentStart(c) || isDigit(c);}
 
 constexpr std::string_view kPunctuators[] = {
@@ -37,8 +36,11 @@ constexpr std::string_view kPunctuators[] = {
 };
 
 constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else", "while", "for"};
+} // namespace detail
 
 namespace clrs {
+using namespace detail;
+
 using LexResult = std::expected<std::span<Token>, ErrorInfo>;
 inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
     std::size_t count = 0;

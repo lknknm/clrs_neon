@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 inline std::string generate_c_corpus(std::size_t target_bytes, std::uint32_t seed = 42) {
