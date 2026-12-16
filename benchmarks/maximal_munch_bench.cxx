@@ -8,7 +8,7 @@
 static void BM_LexScalar(benchmark::State& state) {
     constexpr std::size_t kMaxBytes = 1 << 20;
     static const std::string kMasterSrc = generate_c_corpus(kMaxBytes);
-    static std::vector<Token> buffer(kMasterSrc.size());
+    static std::vector<clrs::Token> buffer(kMasterSrc.size());
 
     const std::size_t target_bytes = static_cast<std::size_t>(state.range(0));
     const std::string_view src = std::string_view(kMasterSrc).substr(0, target_bytes);
