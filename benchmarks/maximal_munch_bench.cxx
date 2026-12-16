@@ -22,8 +22,8 @@ static void BM_LexScalar(benchmark::State& state) {
         benchmark::DoNotOptimize(r);
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(state.iterations()) * src.size());
-    state.SetItemsProcessed(static_cast<int64_t>(state.iterations()) * token_count);
+    state.SetBytesProcessed(state.iterations() * static_cast<int64_t>(src.size()));
+    state.SetItemsProcessed(state.iterations() * static_cast<int64_t>(token_count));
 }
 
 BENCHMARK(BM_LexScalar)->Range(8, 1 << 20);
