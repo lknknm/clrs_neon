@@ -42,7 +42,8 @@ constexpr std::string_view kPunctuators[] = {
 constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else", "while", "for"};
 } // namespace detail
 
-inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
+// WIP
+inline LexResult lex_scalar_base(std::string_view src, std::span<Token> out) noexcept {
     using namespace detail;
 
     std::size_t count = 0;
