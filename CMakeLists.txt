@@ -41,6 +41,7 @@ endfunction()
 clrs_add_test(sum_test)
 clrs_add_test(linear_search_test)
 clrs_add_test(insertion_sort_test)
+clrs_add_test(maximal_munch_test)
 
 # ----------------------------------------------------------------------------------------------
 function(clrs_add_bench name)
