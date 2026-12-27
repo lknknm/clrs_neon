@@ -20,7 +20,7 @@ static Tokens lex(std::string_view src) {
 static void expect_error(std::string_view src, std::size_t slots, LexError code, std::size_t offset) {
     std::vector<clrs::Token> buf(slots);
     auto r = clrs::lex_scalar_base(src, buf);
-    EXPECT_FALSE(r) << "src=" << src;
+    ASSERT_FALSE(r) << "src=" << src;
     EXPECT_EQ(r.error().code, code) << "src=" << src;
     EXPECT_EQ(r.error().offset, offset) << "src=" << src;
 }
