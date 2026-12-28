@@ -40,6 +40,43 @@ constexpr std::string_view kPunctuators[] = {
 };
 
 constexpr std::string_view kKeywords[] = {"int", "void", "return", "if", "else", "while", "for"};
+
+enum : std::uint8_t {
+    kSpace      = 1 << 0,  // ' ', '\t', '\n', '\r', '\v', '\f'
+    kDigit      = 1 << 1,  // c >= '0' && c <= '9'
+    kIdentStart = 1 << 2,  // (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'
+    kIdentChar  = kIdentStart | kDigit,
+    /* remainder kPunctStart defined as  < > = ! & | + - * / % ~ ( ) { } */
+};
+
+inline constexpr std::uint8_t kClass[256] = {
+    // 0x00–0x0F: NUL .. SI   (\t=09 \n=0A \v=0B \f=0C \r=0D)
+    0,           0,           0,           0,           0,           0,           0,           0,
+    0,           kSpace,      kSpace,      kSpace,      kSpace,      kSpace,      0,           0,
+    // 0x10–0x1F: DLE .. US
+    0,           0,           0,           0,           0,           0,           0,           0,
+    0,           0,           0,           0,           0,           0,           0,           0,
+    // 0x20–0x2F: SP ! " # $ % & ' ( ) * + , - . /
+    kSpace,      0,           0,           0,           0,           0,           0,           0,
+    0,           0,           0,           0,           0,           0,           0,           0,
+    // 0x30–0x3F: 0 1 2 3 4 5 6 7 8 9 : ; < = > ?
+    kDigit,      kDigit,      kDigit,      kDigit,      kDigit,      kDigit,      kDigit,      kDigit,
+    kDigit,      kDigit,      0,           0,           0,           0,           0,           0,
+    // 0x40–0x4F: @ A B C D E F G H I J K L M N O
+    0,           kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    // 0x50–0x5F: P Q R S T U V W X Y Z [ \ ] ^ _
+    kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    kIdentStart, kIdentStart, kIdentStart, 0,           0,           0,           0,           kIdentStart,
+    // 0x60–0x6F: ` a b c d e f g h i j k l m n o
+    0,           kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    // 0x70–0x7F: p q r s t u v w x y z { | } ~ DEL
+    kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart, kIdentStart,
+    kIdentStart, kIdentStart, kIdentStart, 0,           0,           0,           0,           0,
+    // 0x80–0xFF: non-ASCII, zero-initialized
+};
+
 } // namespace detail
 
 // WIP
