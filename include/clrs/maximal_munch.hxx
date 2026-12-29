@@ -77,7 +77,50 @@ inline constexpr std::uint8_t kClass[256] = {
     // 0x80–0xFF: non-ASCII, zero-initialized
 };
 
+static_assert([] {
+    for (int c = 0; c < 256; ++c) {
+        if (((kClass[c] & kSpace) != 0) != isSpace(static_cast<char>(c))) return false;
+        if (((kClass[c] & kDigit) != 0) != isDigit(static_cast<char>(c))) return false;
+        if (((kClass[c] & kIdentStart) != 0) != isIdentStart(static_cast<char>(c))) return false;
+        if (((kClass[c] & kIdentChar)  != 0) != isIdentChar(static_cast<char>(c))) return false;
+    }
+    return true;
+}());
+
 } // namespace detail
+
+inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept {
+    using namespace detail;
+    
+    std::size_t count = 0;
+    std::size_t i     = 0;
+
+    auto emit = [&](Kind kind, std::string_view text) noexcept -> bool {
+        if (count >= out.size()) return false;
+        out[count++] = Token{kind, text};
+        return true;
+    };
+
+    while (i < src.size()) {
+        const char        c     = src[i];
+        const auto        cls   = kClass[static_cast<unsigned char>(c)];
+        const std::size_t start = i;
+
+        if (cls & kSpace) { ++i; continue; }
+        if (cls & kIdentStart) {
+            while (i < src.size() && (kClass[static_cast<unsigned char>(src[i])] & kIdentChar)) ++i;
+            const auto text = src.substr(start, i - start);
+
+            // keywords also match the identifier rule
+            const bool kw = std::ranges::contains(kKeywords, text);
+            if (!emit(kw ? Kind::Keyword : Kind::Identifier, text)) {
+                return std::unexpected(ErrorInfo{LexError::BufferTooSmall, start});
+            }
+        }
+        
+    }
+    return out.subspan(0, count);
+}
 
 // WIP
 inline LexResult lex_scalar_base(std::string_view src, std::span<Token> out) noexcept {
