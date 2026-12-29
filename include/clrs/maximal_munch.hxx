@@ -117,7 +117,7 @@ inline LexResult lex_scalar(std::string_view src, std::span<Token> out) noexcept
                 return std::unexpected(ErrorInfo{LexError::BufferTooSmall, start});
             }
         }
-        
+        ++i; // WIP, remove
     }
     return out.subspan(0, count);
 }

@@ -54,7 +54,9 @@ struct BackendNames {
 
 TYPED_TEST_SUITE(LexerTest, Backends, BackendNames);
 
-TEST(LexerTest, Punctuators) {
+TYPED_TEST(LexerTest, Punctuators) {
+    constexpr auto& lex = ::lex<TypeParam>;
+
     EXPECT_EQ(lex("+++"),  (Tokens{{Kind::Punctuator, "++"}, {Kind::Punctuator, "+"}}));
     EXPECT_EQ(lex("---"),  (Tokens{{Kind::Punctuator, "--"}, {Kind::Punctuator, "-"}}));
 
@@ -69,7 +71,9 @@ TEST(LexerTest, Punctuators) {
     EXPECT_EQ(lex("a>>=b"), (Tokens{{Kind::Identifier, "a"}, {Kind::Punctuator, ">>="}, {Kind::Identifier, "b"}}));
 }
 
-TEST(LexerTest, Words) {
+TYPED_TEST(LexerTest, Words) {
+    constexpr auto& lex = ::lex<TypeParam>;
+
     EXPECT_EQ(lex("123abc"), (Tokens{{Kind::Constant, "123"}, {Kind::Identifier, "abc"}}));
     EXPECT_EQ(lex("abc123"), (Tokens{{Kind::Identifier, "abc123"}}));
 
@@ -81,12 +85,16 @@ TEST(LexerTest, Words) {
                                           {Kind::Punctuator, "="}, {Kind::Constant, "10"}, {Kind::Punctuator, ";"}}));
 }
 
-TEST(LexerTest, Empty) {
+TYPED_TEST(LexerTest, Empty) {
+    constexpr auto& lex = ::lex<TypeParam>;
+
     EXPECT_EQ(lex(""),     (Tokens{}));
     EXPECT_EQ(lex("\t\n"), (Tokens{}));
 }
 
-TEST(LexerTest, UnexpectedCharOffset) {
+TYPED_TEST(LexerTest, UnexpectedCharOffset) {
+    constexpr auto& expect_error = ::expect_error<TypeParam>;
+
     expect_error("x @ y", 8, LexError::UnexpectedChar, 2);
     expect_error("x & y", 8, LexError::UnexpectedChar, 2);  // lone & is not a punctuator
     expect_error("x@",    3, LexError::UnexpectedChar, 1);  // last byte
@@ -94,6 +102,7 @@ TEST(LexerTest, UnexpectedCharOffset) {
     expect_error("x = \xC3\xA9;", 8, LexError::UnexpectedChar, 4);  // "x = é;", non-ASCII
 }
 
-TEST(LexerTest, BufferTooSmallOffset) {
+TYPED_TEST(LexerTest, BufferTooSmallOffset) {
+    constexpr auto& expect_error = ::expect_error<TypeParam>;
     expect_error("a b c", 2, LexError::BufferTooSmall, 4);
 }
