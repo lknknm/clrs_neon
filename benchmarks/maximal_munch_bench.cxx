@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-static void BM_LexScalar(benchmark::State& state) {
+static void BM_LexScalarBase(benchmark::State& state) {
     constexpr std::size_t kMaxBytes = 1 << 20;
     static const std::string kMasterSrc = generate_c_corpus(kMaxBytes);
     static std::vector<clrs::Token> buffer(kMasterSrc.size());
@@ -13,17 +13,19 @@ static void BM_LexScalar(benchmark::State& state) {
     const std::size_t target_bytes = static_cast<std::size_t>(state.range(0));
     const std::string_view src = std::string_view(kMasterSrc).substr(0, target_bytes);
 
-    std::size_t token_count = 0;
+    auto probe = clrs::lex_scalar_base(src, buffer);
+    if (!probe) { state.SkipWithError("lex_scalar_base failed"); return; }
+    const std::size_t token_count = probe->size();
+
     for (auto _ : state) {
-        auto r = clrs::lex_scalar(src, buffer);
+        auto r = clrs::lex_scalar_base(src, buffer);
         benchmark::DoNotOptimize(r);
-        token_count = r->size();
     }
 
-    state.SetBytesProcessed(static_cast<int64_t>(state.iterations()) * src.size());
-    state.SetItemsProcessed(static_cast<int64_t>(state.iterations()) * token_count);
+    state.SetBytesProcessed(state.iterations() * static_cast<int64_t>(src.size()));
+    state.SetItemsProcessed(state.iterations() * static_cast<int64_t>(token_count));
 }
 
-BENCHMARK(BM_LexScalar)->Range(8, 1 << 20);
+BENCHMARK(BM_LexScalarBase)->Range(8, 1 << 20);
 
 BENCHMARK_MAIN();
